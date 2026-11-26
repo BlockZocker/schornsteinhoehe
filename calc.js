@@ -222,9 +222,11 @@
       r.steps.push({ k: 'lm = F + 0,40 m', v: r.lm });
       r.checks.push({ ok: null, t: 'Kriterien A < B und A < C entfallen beim Flachdach – die ermittelte Höhe gilt für die gesamte Dachfläche (Betrachtung nach VDI 3781 Blatt 4).' });
     } else {
-      if (need(p, ['alpha', 'a', 'b'])) return { err: 'Eingaben fehlen.' };
+      if (need(p, ['alpha', 'a'])) return { err: 'Bitte Dachneigung α und Abstand A eingeben.' };
       const { alpha, a, b } = p;
       if (alpha <= 0 || alpha >= 90) return { err: 'Dachneigung muss zwischen 0° und 90° liegen. Für 0° bitte „Flachdach“ wählen.' };
+      if (alpha < 20 && !isNum(b)) return { err: 'Bei Dachneigung unter 20° wird B benötigt: Der fiktive 20°-First ergibt sich aus der Dachbreite A + B.' };
+      r.hasB = isNum(b);
       const Cmin = Math.max(a + 0.01, 0.4);
       r.Cmin = Cmin;
       r.steps.push({ k: 'C min = max(A + 0,01; 0,40)', v: Cmin });
@@ -238,7 +240,8 @@
         r.steps.push({ k: 'lm = lx − B·tan α', v: r.lm });
         r.warn.push('Dachneigung unter 20°: Höhe auf fiktiven First mit 20° bezogen (§ 19 Abs. 1 Satz 3).');
       }
-      r.checks.push({ ok: a < b, t: 'A < B – horizontaler Abstand zum First kleiner als zur Traufe' });
+      if (r.hasB) r.checks.push({ ok: a < b, t: 'A < B – horizontaler Abstand zum First kleiner als zur Traufe' });
+      else r.checks.push({ ok: null, t: 'A < B nicht geprüft – B nicht angegeben. Für die Firstnähe muss der Schornstein näher am First als an der Traufe liegen.' });
       if (isNum(p.cIst)) {
         r.checks.push({ ok: p.cIst > a, t: 'C > A – vertikaler Abstand zum First (' + fmt(p.cIst) + ' m) größer als horizontaler Abstand' });
         r.checks.push({ ok: p.cIst >= 0.4, t: 'C ≥ 0,40 m über First' });

@@ -1,5 +1,5 @@
 /* Service Worker – hält die App offline verfügbar. Bei Änderungen CACHE-Version erhöhen. */
-const CACHE = 'schornsteinhoehe-1.1.0';
+const CACHE = 'schornsteinhoehe-1.1.1';
 const FILES = ['./', './index.html', './style.css', './calc.js', './app.js', './photo.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 

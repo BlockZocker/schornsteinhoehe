@@ -1,7 +1,7 @@
 /* Oberfläche – Schornsteinhöhe (offline PWA) */
 (function () {
   'use strict';
-  const VERSION = '1.1.0';
+  const VERSION = '1.1.1';
   const C = window.Calc;
   const fmt = C.fmt;
   const $ = s => document.querySelector(s);
@@ -134,7 +134,7 @@
       } else {
         h += field('firstnah', 'alpha', 'α', 'Dachneigung', '°', 'Unter 20° wird automatisch mit fiktivem 20°-First gerechnet.');
         h += field('firstnah', 'a', 'A', 'Horizontaler Abstand First – Mitte Mündung', 'm');
-        h += field('firstnah', 'b', 'B', 'Horizontaler Abstand Traufe – Mitte Mündung', 'm');
+        h += field('firstnah', 'b', 'B', 'Horizontaler Abstand Traufe – Mitte Mündung', 'm', 'Nur für die Prüfung A < B – ab 20° Dachneigung optional, unter 20° erforderlich.', true);
         h += field('firstnah', 'cIst', 'C', 'Vorhandene Höhe der Mündung über First', 'm', 'Leer lassen, um die Mindesthöhe zu ermitteln.', true);
       }
       return h + resetBtn('firstnah') + '</div>';
@@ -158,7 +158,7 @@
         items.push({ t: 'text', x: D / 2, y: F, dy: -8, a: 'middle', s: 'fiktiver First 20°' });
         return { svg: drawSketch(items), legend: true };
       }
-      const al = num(s.alpha), A = num(s.a), B = num(s.b);
+      const al = num(s.alpha), A = num(s.a), hasB = r.hasB, B = hasB ? num(s.b) : Math.max(2 * A, 3);
       const half = A + B, tf = C.tan(al), hFirst = half * tf;
       const fict = al < 20, hRef = fict ? half * C.tan(20) : hFirst;
       const cx = half + A, roofY = hFirst - A * tf;
@@ -171,7 +171,7 @@
       items.push({ t: 'line', c: 'sk-ref', x1: half, y1: hFirst, x2: half, y2: mouth + 0.3 });
       items.push(...chimney(cx, roofY, mouth, 2 * half));
       items.push({ t: 'hdim', x1: half, x2: cx, y: mouth, dy: -26, label: 'A = ' + fmt(A) });
-      items.push({ t: 'hdim', x1: cx, x2: 2 * half, y: mouth, dy: -26, label: 'B = ' + fmt(B) });
+      items.push({ t: 'hdim', x1: cx, x2: 2 * half, y: mouth, dy: -26, label: hasB ? 'B = ' + fmt(B) : 'B (nicht angegeben)' });
       items.push({ t: 'vdim', x: cx, y1: hRef, y2: mouth, dx: 20, label: 'C = ' + fmt(cUse) });
       items.push({ t: 'vdim', x: cx, y1: roofY, y2: mouth, dx: -20, side: 'l', label: 'lm = ' + fmt(r.lm) });
       items.push({ t: 'text', x: half - half * 0.3, y: hRef, dy: -6, a: 'start', s: fict ? 'fiktiver First 20°' : 'First' });
@@ -187,8 +187,9 @@
         h += big(isFinite(num(s.cIst)) ? 'Mindesthöhe über First (erforderlich)' : 'Mindesthöhe über First C', r.Cmin, 'main');
         h += big('Länge über Dachfläche lm', r.lm);
         if (r.lx !== undefined) h += big('lx über Traufe (fiktiv)', r.lx);
-        const allOk = r.checks.every(c => c.ok !== false);
-        h += `<div class="big ${allOk ? 'ok' : 'bad'}"><div class="k">Firstnah nach § 19</div><div class="v">${allOk ? 'erfüllt' : 'nicht erfüllt'}</div></div>`;
+        const anyBad = r.checks.some(c => c.ok === false), open = r.checks.some(c => c.ok === null);
+        const st = anyBad ? ['bad', 'nicht erfüllt'] : open ? ['', 'A < B offen'] : ['ok', 'erfüllt'];
+        h += `<div class="big ${st[0]}"><div class="k">Firstnah nach § 19</div><div class="v">${st[1]}</div></div>`;
       }
       h += '</div>';
       return h + checks(r.checks) + notes(r.warn) + steps(r.steps);
