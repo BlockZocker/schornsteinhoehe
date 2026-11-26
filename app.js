@@ -1,7 +1,7 @@
 /* Oberfläche – Schornsteinhöhe (offline PWA) */
 (function () {
   'use strict';
-  const VERSION = '1.0.0';
+  const VERSION = '1.1.0';
   const C = window.Calc;
   const fmt = C.fmt;
   const $ = s => document.querySelector(s);
@@ -17,6 +17,7 @@
     umkreis: { fall: 'neu', q: '15', mouth: '9,5', radiusMan: '', dhMan: '',
       openings: [{ name: 'Fenster Nachbar Nord', dist: '12', top: '7,8' }, { name: 'Dachfenster Nachbar Ost', dist: '18', top: '8,6' }] },
     bestand: { alpha: '30', hFirst: '', dRoof: '', lm: '1,5', dHor: '' },
+    foto: { mode: 'giebel', pts: {}, active: '', W: '', Ht: '', wS: '', L: '' },
     vdi: { roof: 'sattel', alpha: '35', a: '2', bmode: 'b', b: '10', hdach: '', q: '15', h: '6', alpha1: '30', alpha2: '45', side: 'a1', b1: '6', alphaO: '30', alphaU: '70', bO: '6' }
   };
   let S;
@@ -464,6 +465,9 @@
     }
   };
 
+  /* ===== Foto-Aufmaß (Oberfläche in photo.js) ===== */
+  MOD.foto = { title: 'Foto-Aufmaß – Dachgeometrie aus Foto' };
+
   /* ---------------- Ausgabebausteine ---------------- */
   function big(k, v, cls, unit, d) {
     return `<div class="big ${cls || ''}"><div class="k">${esc(k)}</div><div class="v">${fmt(v, d)}<small>${unit || 'm'}</small></div></div>`;
@@ -488,8 +492,14 @@
   /* ---------------- Rendering ---------------- */
   const main = $('#main');
   function render() {
+    if (!MOD[S.tab]) S.tab = 'firstnah';
     const m = MOD[S.tab];
     document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === S.tab));
+    if (S.tab === 'foto') {
+      window.PhotoTool.mount(main, { S, save, fmt, num, esc, go: tab => { S.tab = tab; save(); render(); window.scrollTo({ top: 0 }); } });
+      printHead();
+      return;
+    }
     main.innerHTML = `<div class="layout"><div>${m.form()}</div><div><div class="card" id="skCard"></div><div class="card" id="resCard"></div></div></div>`;
     update();
   }
