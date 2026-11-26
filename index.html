@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schornsteinhöhe</title>
+<meta name="description" content="Schornsteinhöhe nach § 19 1. BImSchV und VDI 3781 Blatt 4 – offline nutzbar">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 20 L16 9 L29 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><rect x="20" y="4" width="5" height="11" fill="currentColor"/></svg>
+    <span>Schornsteinhöhe</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="firstnah">§ 19 Firstnähe</button>
+    <button role="tab" data-tab="umkreis">§ 19 Umkreis</button>
+    <button role="tab" data-tab="bestand">§ 19 Bestand</button>
+    <button role="tab" data-tab="vdi">VDI 3781-4</button>
+  </nav>
+  <button class="iconbtn" id="btnObj" title="Objektdaten">Objekt</button>
+  <button class="iconbtn primary" id="btnPrint" title="Drucken / PDF">Drucken</button>
+</header>
+
+<section id="objPanel" class="objpanel" hidden>
+  <div class="objgrid">
+    <label>Objekt / Eigentümer<input id="objName" autocomplete="off"></label>
+    <label>Adresse<input id="objAddr" autocomplete="off"></label>
+    <label>Feuerstätte<input id="objFs" autocomplete="off"></label>
+    <label>Bearbeiter<input id="objUser" autocomplete="off"></label>
+    <label>Datum<input id="objDate" type="date"></label>
+    <label class="wide">Bemerkung<input id="objNote" autocomplete="off"></label>
+  </div>
+</section>
+
+<div class="printhead" id="printHead"></div>
+
+<main id="main"></main>
+
+<footer class="foot">
+  Hilfsmittel ohne Gewähr. Formeln nach § 19 1. BImSchV (Beurteilungshilfe ABC-Tool) und VDI 3781 Blatt 4 (2017-07), Abschnitt 6.2.1, Einzelgebäude (Vorlage LIV Bayern V1.10). <span id="ver"></span>
+</footer>
+
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
