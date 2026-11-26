@@ -1,7 +1,7 @@
 /* Oberfläche – Schornsteinhöhe (offline PWA) */
 (function () {
   'use strict';
-  const VERSION = '1.1.1';
+  const VERSION = '1.1.2';
   const C = window.Calc;
   const fmt = C.fmt;
   const $ = s => document.querySelector(s);
@@ -600,6 +600,10 @@
 
   /* ---------------- Offline-Fähigkeit ---------------- */
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    // Neue Version übernommen -> Seite einmal neu laden, damit sie sofort sichtbar ist
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => reg.update()).catch(() => {}));
   }
 })();
